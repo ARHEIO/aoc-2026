@@ -1,0 +1,7 @@
+[package]
+name = "aoc"
+description = "Shared helpers for Advent of Code 2026"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]

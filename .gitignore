@@ -1,0 +1,3 @@
+/target
+# Puzzle inputs are personal; AoC asks that they are not committed.
+days/*/input.txt
