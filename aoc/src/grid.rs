@@ -69,16 +69,19 @@ impl<T> Grid<T> {
 
 impl fmt::Display for Grid<u8> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let border = "─".repeat(self.width);
+        writeln!(f, "┌{}┐", border)?;
         for row in self.cells.chunks(self.width) {
-            writeln!(f, "{}", String::from_utf8_lossy(row))?;
+            writeln!(f, "│{}│", String::from_utf8_lossy(row))?;
         }
+        writeln!(f, "└{}┘", border)?;
         Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::println;
+    use std::eprintln;
 
     use super::*;
 
@@ -86,8 +89,8 @@ mod tests {
 
     #[test]
     fn displays_as_text() {
-        println!("akjsdhjkadslfa");
-        println!("{}", Grid::parse(SAMPLE));
-        assert_eq!(Grid::parse(SAMPLE).to_string(), SAMPLE);
+        const EXPECTED: &str = "┌───┐\n│#.#│\n│..S│\n└───┘\n";
+        eprintln!("{}", Grid::parse(SAMPLE));
+        assert_eq!(Grid::parse(SAMPLE).to_string(), EXPECTED);
     }
 }

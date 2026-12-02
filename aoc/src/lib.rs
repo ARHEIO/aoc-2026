@@ -12,8 +12,8 @@ pub use point::Point;
 
 use std::fmt::Display;
 use std::path::Path;
-use std::println;
 use std::time::Instant;
+use std::{eprintln, println};
 
 /// Generates `fn main` for a day: reads `input.txt` next to the day's
 /// `Cargo.toml`, then runs and times both parts.
@@ -35,6 +35,7 @@ macro_rules! main {
 /// Reads `input.txt` from the given directory, with trailing whitespace trimmed.
 pub fn read_input(dir: impl AsRef<Path>) -> String {
     let path = dir.as_ref().join("input.txt");
+    eprintln!("Reading from {}", path.display());
     match std::fs::read_to_string(&path) {
         Ok(s) => s.trim_end().to_string(),
         Err(e) => {
