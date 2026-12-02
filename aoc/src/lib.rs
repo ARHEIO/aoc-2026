@@ -3,12 +3,16 @@
 pub mod grid;
 pub mod parse;
 pub mod point;
+pub mod xy_coor;
+pub mod xy_navigator;
 
 pub use grid::Grid;
+use memory_stats::memory_stats;
 pub use point::Point;
 
 use std::fmt::Display;
 use std::path::Path;
+use std::println;
 use std::time::Instant;
 
 /// Generates `fn main` for a day: reads `input.txt` next to the day's
@@ -45,5 +49,9 @@ pub fn read_input(dir: impl AsRef<Path>) -> String {
 pub fn run<T: Display>(label: &str, f: impl FnOnce() -> T) {
     let start = Instant::now();
     let answer = f();
-    println!("{label}: {answer}  ({:.2?})", start.elapsed());
+    println!(
+        "{label}: {answer}  ({:.2?}, {}kb)",
+        start.elapsed(),
+        memory_stats().map(|s| s.physical_mem / 1024).unwrap_or(0)
+    );
 }

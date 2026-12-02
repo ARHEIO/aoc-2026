@@ -8,15 +8,19 @@ run day:
 
 # Run a day's tests, e.g. `just test 3`
 test day:
-    cargo test -p day$(printf %02d {{day}})
+    RUST_TEST_NOCAPTURE=1 cargo test -p day$(printf %02d {{day}})
 
 # Re-run a day's tests on every save (needs `cargo install bacon`)
 watch day:
-    bacon test -- -p day$(printf %02d {{day}})
+    RUST_TEST_NOCAPTURE=1 bacon test -- -p day$(printf %02d {{day}})
 
 # Run the shared aoc library's tests
 test-lib:
     cargo test -p aoc
+
+# Run the tests in one aoc/src file, e.g. `just test-file grid` or `just test-file grid.rs`
+test-file file:
+    cargo test -p aoc --lib $(basename {{file}} .rs):: -- --nocapture
 
 # Re-run the shared aoc library's tests on every save (needs `cargo install bacon`)
 watch-lib:
