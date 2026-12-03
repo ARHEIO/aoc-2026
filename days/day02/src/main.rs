@@ -1,4 +1,4 @@
-use core::panic;
+use std::collections::HashMap;
 
 aoc::main!(part1, part2);
 
@@ -37,34 +37,23 @@ fn part1(input: &str) -> usize {
 }
 
 fn part2(input: &str) -> usize {
-    let mut r: Vec<&str> = Vec::with_capacity(input.len());
-    let mut v: Vec<&str> = Vec::with_capacity(input.len());
-    let mut b: Vec<&str> = Vec::with_capacity(input.len());
-    let mut g: Vec<&str> = Vec::with_capacity(input.len());
-    let mut y: Vec<&str> = Vec::with_capacity(input.len());
-    let mut o: Vec<&str> = Vec::with_capacity(input.len());
-
-    input.chars().for_each(|c| match c {
-        'r' => r.push("r"),
-        'o' => o.push("o"),
-        'y' => y.push("y"),
-        'g' => g.push("g"),
-        'b' => b.push("b"),
-        'v' => v.push("v"),
-        _ => panic!("asjkldfhjaklsdfasdf"),
-    });
-
-    let real_path: Vec<&str> = Vec::new()
+    let occurrance_count = input
+        .chars()
+        .fold(HashMap::<char, usize>::new(), |mut acc, c| {
+            acc.insert(c, acc.get(&c).unwrap_or(&0) + 1);
+            acc
+        });
+    let path: Vec<&str> = Vec::new()
         .into_iter()
-        .chain(r)
-        .chain(v)
-        .chain(b)
-        .chain(g)
-        .chain(y)
-        .chain(o)
+        .chain(["r"].repeat(*occurrance_count.get(&'r').unwrap_or(&0)))
+        .chain(["v"].repeat(*occurrance_count.get(&'v').unwrap_or(&0)))
+        .chain(["b"].repeat(*occurrance_count.get(&'b').unwrap_or(&0)))
+        .chain(["g"].repeat(*occurrance_count.get(&'g').unwrap_or(&0)))
+        .chain(["y"].repeat(*occurrance_count.get(&'y').unwrap_or(&0)))
+        .chain(["o"].repeat(*occurrance_count.get(&'o').unwrap_or(&0)))
         .collect();
 
-    calculate_distance_from_path(&real_path.concat())
+    calculate_distance_from_path(&path.concat())
 }
 
 #[cfg(test)]
