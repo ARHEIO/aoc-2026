@@ -25,12 +25,8 @@ impl Iterator for Tape {
 }
 
 fn calculate_distance_from_path(input: &str) -> usize {
-    let tape = input.chars().fold(Tape::new(), |mut tape, c| {
-        loop {
-            if tape.next().is_some_and(|cc| c == cc) {
-                break;
-            }
-        }
+    let tape = input.chars().fold(Tape::new(), |mut tape, current_target| {
+        tape.find(|waypoint| *waypoint == current_target);
         tape
     });
     tape.index
