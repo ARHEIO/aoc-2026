@@ -1,0 +1,13 @@
+{
+  // Show println!/eprintln! output live when running tests from rust-analyzer
+  // (the "▶ Run Test" / "Debug" code lenses and the Testing panel).
+  // Replaces rust-analyzer's default ["--show-output"], which only prints
+  // output after a test finishes.
+  "rust-analyzer.runnables.extraTestBinaryArgs": ["--nocapture"],
+
+  // Same effect via the environment, so it also applies to anything
+  // rust-analyzer runs through cargo without passing the args above.
+  "rust-analyzer.runnables.extraEnv": {
+    "RUST_TEST_NOCAPTURE": "1"
+  }
+}
