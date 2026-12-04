@@ -27,15 +27,24 @@ impl XYCoor {
     }
 
     pub fn rotate_counterclockwise(&self) -> XYCoor {
-        Self { x: -self.y, y: self.x }
+        Self {
+            x: -self.y,
+            y: self.x,
+        }
     }
 
     pub fn rotate(&self) -> XYCoor {
-        Self { x: self.y, y: -self.x }
+        Self {
+            x: self.y,
+            y: -self.x,
+        }
     }
 
     pub fn add(&self, b: &XYCoor) -> XYCoor {
-        Self { x: self.x + b.x, y: self.y + b.y }
+        Self {
+            x: self.x + b.x,
+            y: self.y + b.y,
+        }
     }
 }
 
@@ -51,20 +60,50 @@ mod tests {
     #[test]
     fn can_rotate_by_i() {
         let original = XYCoor::new(2, 4);
-        
-        assert_eq!(original.clone().rotate_counterclockwise(), XYCoor::new(-4, 2));
-        assert_eq!(original.clone().rotate_counterclockwise().rotate_counterclockwise(), XYCoor::new(-2, -4));
-        assert_eq!(original.clone().rotate_counterclockwise().rotate_counterclockwise().rotate_counterclockwise(), XYCoor::new(4, -2));
-        assert_eq!(original.clone().rotate_counterclockwise().rotate_counterclockwise().rotate_counterclockwise().rotate_counterclockwise(), XYCoor::new(2, 4));
+
+        assert_eq!(
+            original.clone().rotate_counterclockwise(),
+            XYCoor::new(-4, 2)
+        );
+        assert_eq!(
+            original
+                .clone()
+                .rotate_counterclockwise()
+                .rotate_counterclockwise(),
+            XYCoor::new(-2, -4)
+        );
+        assert_eq!(
+            original
+                .clone()
+                .rotate_counterclockwise()
+                .rotate_counterclockwise()
+                .rotate_counterclockwise(),
+            XYCoor::new(4, -2)
+        );
+        assert_eq!(
+            original
+                .clone()
+                .rotate_counterclockwise()
+                .rotate_counterclockwise()
+                .rotate_counterclockwise()
+                .rotate_counterclockwise(),
+            XYCoor::new(2, 4)
+        );
     }
 
     #[test]
     fn can_rotate_normally() {
         let original = XYCoor::new(2, 4);
-        
+
         assert_eq!(original.clone().rotate(), XYCoor::new(4, -2));
         assert_eq!(original.clone().rotate().rotate(), XYCoor::new(-2, -4));
-        assert_eq!(original.clone().rotate().rotate().rotate(), XYCoor::new(-4, 2));
-        assert_eq!(original.clone().rotate().rotate().rotate().rotate(), XYCoor::new(2, 4));
+        assert_eq!(
+            original.clone().rotate().rotate().rotate(),
+            XYCoor::new(-4, 2)
+        );
+        assert_eq!(
+            original.clone().rotate().rotate().rotate().rotate(),
+            XYCoor::new(2, 4)
+        );
     }
 }

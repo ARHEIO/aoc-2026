@@ -55,12 +55,15 @@ fn rotated_squares_from(grid: &Grid<u8>, top_left: &XYCoor) -> i64 {
     // lets pretend our "top left corner" is at 0,0
     for y in 0..grid.width {
         for x in 1..grid.width {
-            let mut rotator = XYCoor { x: x as i64, y: y as i64 };
+            let mut rotator = XYCoor {
+                x: x as i64,
+                y: y as i64,
+            };
             let second = top_left.add(&rotator);
             if !grid.get_and(&second, is_hash) {
                 continue;
             }
-            
+
             rotator = rotator.rotate();
             let third = second.add(&rotator);
             if !grid.get_and(&third, is_hash) {
@@ -72,7 +75,7 @@ fn rotated_squares_from(grid: &Grid<u8>, top_left: &XYCoor) -> i64 {
             if !grid.get_and(&forth, is_hash) {
                 continue;
             }
-            
+
             square_count += 1;
         }
     }

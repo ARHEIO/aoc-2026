@@ -5,3 +5,6 @@ version.workspace = true
 
 [dependencies]
 aoc.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true

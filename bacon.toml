@@ -12,16 +12,16 @@ env.CARGO_TERM_COLOR = "always"
 
 [jobs.check]
 command = ["cargo", "check"]
-need_stdout = false
+need_stdout = true
 
 [jobs.check-all]
 command = ["cargo", "check", "--all-targets"]
-need_stdout = false
+need_stdout = true
 
 # Run clippy on the default target
 [jobs.clippy]
 command = ["cargo", "clippy"]
-need_stdout = false
+need_stdout = true
 
 # Run clippy on all targets
 # To disable some lints, you may change the job this way:
@@ -34,10 +34,10 @@ need_stdout = false
 #    	 "-A", "clippy::collapsible_if",
 #    	 "-A", "clippy::derive_partial_eq_without_eq",
 #    ]
-# need_stdout = false
+# need_stdout = true
 [jobs.clippy-all]
 command = ["cargo", "clippy", "--all-targets"]
-need_stdout = false
+need_stdout = true
 
 # Run clippy in pedantic mode
 # The 'dismiss' feature may come handy
@@ -47,7 +47,7 @@ command = [
 	"--",
 	"-W", "clippy::pedantic",
 ]
-need_stdout = false
+need_stdout = true
 
 # This job lets you run
 # - all tests: bacon test
@@ -70,20 +70,20 @@ analyzer = "nextest"
 
 [jobs.doc]
 command = ["cargo", "doc", "--no-deps"]
-need_stdout = false
+need_stdout = true
 
 # If the doc compiles, then it opens in your browser and bacon switches
 # to the previous job
 [jobs.doc-open]
 command = ["cargo", "doc", "--no-deps", "--open"]
-need_stdout = false
+need_stdout = true
 on_success = "back" # so that we don't open the browser at each change
 
 # You can run your application and have the result displayed in bacon,
 # if it makes sense for this crate.
 [jobs.run]
 command = [
-    "cargo", "run",
+    "cargo", "run", "--color", "always"
     # put launch parameters for your program behind a `--` separator
 ]
 need_stdout = true
@@ -130,3 +130,6 @@ allow_warnings = true
 [keybindings]
 # alt-m = "job:my-job"
 c = "job:clippy-all" # comment this to have 'c' run clippy on only the default target
+# Bacon's test analyzer hides println!/eprintln! output (it shows "pass!" or
+# just the failures). 'o' flips to the raw cargo output, which includes it.
+o = "toggle-raw-output"
