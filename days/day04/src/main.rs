@@ -1,35 +1,27 @@
-use std::eprintln;
-
 aoc::main!(part1, part2);
 
-fn two_things_match(a: &[char], b: &[char]) -> bool {
-    let a_vec = a.to_vec();
-    let b_vec = b.to_vec();
-    for idx in 0..a.len() {
-        let a_char = a_vec.get(idx).unwrap();
-        let b_char = b_vec.get(idx).unwrap_or(&'?');
-        if a_char != &'?' && b_char != &'?' && a_char != b_char {
-            return false;
+fn match_builder(a: &[char]) -> impl Fn(&[char]) -> bool {
+    move |b| {
+        for idx in 0..b.len() {
+            if a[idx] != '?' && b[idx] != '?' && a[idx] != b[idx] {
+                return false;
+            }
         }
-    }
 
-    true
+        true
+    }
 }
 
 fn calculate_cost(barcode: &str) -> isize {
     let parts: Vec<char> = Vec::from_iter(barcode.chars());
     'outer: for chunk_size in 1..parts.len() {
-        let candidate: Vec<&[char]> = parts
-            .chunks(chunk_size)
-            .collect();
+        let candidate: Vec<&[char]> = parts.chunks(chunk_size).collect();
 
-        let iter = candidate.iter();
+        let mut iter = candidate.iter().copied();
 
         // go through every pattern and make sure it matches with every other pattern
-        for current in iter {
-            let matches = candidate
-                .iter()
-                .all(|chunk| two_things_match(current, chunk));
+        while let Some(current) = iter.next() {
+            let matches = iter.clone().all(match_builder(current));
             if !matches {
                 continue 'outer;
             }
@@ -41,11 +33,10 @@ fn calculate_cost(barcode: &str) -> isize {
 }
 
 fn part1(input: &str) -> isize {
-    input.split('\n')
-        .fold(0, |sum, barcode| {
-            let cost = calculate_cost(barcode);
-            sum + cost
-        })
+    input.split('\n').fold(0, |sum, barcode| {
+        let cost = calculate_cost(barcode);
+        sum + cost
+    })
 }
 
 fn part2(input: &str) -> isize {
