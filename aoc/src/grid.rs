@@ -52,7 +52,7 @@ impl<T> Grid<T> {
     }
 
     pub fn contains(&self, p: &XYCoor) -> bool {
-        p.x >= 0 && p.y >= 0 && (p.x as usize) < self.width && (p.y as usize) < self.height
+        (p.x) < self.width && (p.y) < self.height
     }
 
     pub fn get(&self, p: &XYCoor) -> Option<&T> {
@@ -63,7 +63,7 @@ impl<T> Grid<T> {
      * Get a 2d point from a 1d vector
      */
     fn idx(&self, p: &XYCoor) -> usize {
-        p.y as usize * self.width + p.x as usize
+        p.y * self.width + p.x
     }
 }
 

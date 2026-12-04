@@ -1,3 +1,5 @@
+use crate::{Grid, xy_coor::XYCoor};
+
 pub enum Direction {
     N,
     NE,
@@ -10,12 +12,23 @@ pub enum Direction {
 }
 
 #[derive(Debug, PartialEq)]
-pub struct XYNavigator {
-    pub x: i64,
-    pub y: i64,
+pub struct XYNavigator<'a, T> {
+    pub x: usize,
+    pub y: usize,
+    grid: &'a Grid<T>,
 }
 
-impl XYNavigator {
+impl<'a, T> XYNavigator<'a, T> {
+    pub const fn new(grid: &'a Grid<T>) -> Self {
+        Self { x: 0, y: 0, grid }
+    }
+
+    pub fn position(&self) -> XYCoor {
+        XYCoor {
+            x: self.x,
+            y: self.y,
+        }
+    }
     // pub const ORIGIN: XYCoor = XYCoor::new(0,0);
     // pub const fn new(x: i64, y: i64) -> Self {
     //   Self { x, y }
@@ -31,18 +44,24 @@ impl XYNavigator {
     //   [ self.n(), self.e(), self.s(), self.w() ].into_iter()
     // }
 
-    // pub fn step(&self, direction: Direction) -> Self {
-    //   match direction {
-    //     Direction::N => Self { x: self.x, y: self.y - 1 },
-    //     Direction::NE => Self { x: self.x + 1, y: self.y - 1 },
-    //     Direction::E => Self { x: self.x + 1, y: self.y },
-    //     Direction::SE => Self { x: self.x + 1 , y: self.y + 1 },
-    //     Direction::S => Self { x: self.x, y: self.y + 1 },
-    //     Direction::SW => Self { x: self.x - 1, y: self.y + 1 },
-    //     Direction::W => Self { x: self.x - 1, y: self.y },
-    //     Direction::NW => Self { x: self.x - 1, y: self.y - 1 }
-    //   }
-    // }
+    pub fn step(&self, direction: Direction) -> Self {
+        let (x, y) = match direction {
+            Direction::N => (self.x, self.y - 1),
+            Direction::NE => (self.x + 1, self.y - 1),
+            Direction::E => (self.x + 1, self.y),
+            Direction::SE => (self.x + 1, self.y + 1),
+            Direction::S => (self.x, self.y + 1),
+            Direction::SW => (self.x - 1, self.y + 1),
+            Direction::W => (self.x - 1, self.y),
+            Direction::NW => (self.x - 1, self.y - 1),
+        };
+        // Copy the reference, not the grid: the new navigator borrows the same grid for the same 'a
+        Self {
+            x,
+            y,
+            grid: self.grid,
+        }
+    }
 
     // /**
     //  * Paces to walk in each direction
@@ -84,9 +103,56 @@ impl XYNavigator {
     // }
 }
 
+impl<'a, T> Iterator for XYNavigator<'a, T> {
+    type Item = XYCoor;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        // (self.x, self.y) is the next cell to hand out, so the first call returns (0, 0)
+        let current = XYCoor::new(self.x, self.y);
+        if !self.grid.contains(&current) {
+            return None;
+        }
+
+        // Advance along the row, wrapping to the start of the next row
+        self.x += 1;
+        if self.x == self.grid.width {
+            self.x = 0;
+            self.y += 1;
+        }
+
+        Some(current)
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    // use super::*;
+    use super::*;
+
+    const SAMPLE: &str = "#.#\n..S\n";
+
+    #[test]
+    fn can_traverse_grid() {
+        let grid = Grid::parse(SAMPLE);
+        eprintln!("{}", grid);
+        let visited: Vec<XYCoor> = XYNavigator::new(&grid).collect();
+        assert_eq!(
+            visited,
+            vec![
+                XYCoor::new(0, 0),
+                XYCoor::new(1, 0),
+                XYCoor::new(2, 0),
+                XYCoor::new(0, 1),
+                XYCoor::new(1, 1),
+                XYCoor::new(2, 1),
+            ]
+        );
+    }
+
+    #[test]
+    fn displays_as_text() {
+        const EXPECTED: &str = "┌───┐\n│#.#│\n│..S│\n└───┘\n";
+        assert_eq!(Grid::parse(SAMPLE).to_string(), EXPECTED);
+    }
 
     // #[test]
     // fn can_calculate_distance() {
