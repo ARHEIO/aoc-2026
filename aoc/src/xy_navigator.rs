@@ -25,8 +25,8 @@ impl<'a, T> XYNavigator<'a, T> {
 
     pub fn position(&self) -> XYCoor {
         XYCoor {
-            x: self.x,
-            y: self.y,
+            x: self.x as i64,
+            y: self.y as i64,
         }
     }
     // pub const ORIGIN: XYCoor = XYCoor::new(0,0);
@@ -108,7 +108,7 @@ impl<'a, T> Iterator for XYNavigator<'a, T> {
 
     fn next(&mut self) -> Option<Self::Item> {
         // (self.x, self.y) is the next cell to hand out, so the first call returns (0, 0)
-        let current = XYCoor::new(self.x, self.y);
+        let current = XYNavigator::position(self);
         if !self.grid.contains(&current) {
             return None;
         }

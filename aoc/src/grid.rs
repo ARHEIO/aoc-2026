@@ -52,18 +52,22 @@ impl<T> Grid<T> {
     }
 
     pub fn contains(&self, p: &XYCoor) -> bool {
-        (p.x) < self.width && (p.y) < self.height
+        p.x >= 0 && p.y >= 0 && (p.x as usize) < self.width && (p.y as usize) < self.height
     }
 
     pub fn get(&self, p: &XYCoor) -> Option<&T> {
         self.contains(p).then(|| &self.cells[self.idx(p)])
     }
 
+    pub fn get_and(&self, p: &XYCoor, f: impl FnOnce(&T) -> bool) -> bool {
+        self.get(p).is_some_and(f)
+    }
+
     /**
      * Get a 2d point from a 1d vector
      */
     fn idx(&self, p: &XYCoor) -> usize {
-        p.y * self.width + p.x
+        p.y as usize * self.width + p.x as usize
     }
 }
 
