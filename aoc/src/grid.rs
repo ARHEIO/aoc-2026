@@ -59,6 +59,15 @@ impl<T> Grid<T> {
         self.contains(p).then(|| &self.cells[self.idx(p)])
     }
 
+    pub fn set(&mut self, p: &XYCoor, val: T) -> Option<&T> {
+        if !&self.contains(p) {
+            return None
+        }
+        let index = self.idx(p);
+        self.cells[index] = val;
+        self.get(p)
+    }
+
     pub fn get_and(&self, p: &XYCoor, f: impl FnOnce(&T) -> bool) -> bool {
         self.get(p).is_some_and(f)
     }
@@ -83,6 +92,38 @@ impl fmt::Display for Grid<u8> {
     }
 }
 
+/// Numbers are right-aligned to the widest cell so columns line up.
+/// Single-digit grids print with no gaps; wider ones get a space between cells.
+impl fmt::Display for Grid<i64> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let cell_width = self
+            .cells
+            .iter()
+            .map(|n| n.to_string().len())
+            .max()
+            .unwrap_or(0);
+        let sep = if cell_width > 1 { " " } else { "" };
+        let rows: Vec<String> = self
+            .cells
+            .chunks(self.width)
+            .map(|row| {
+                row.iter()
+                    .map(|n| format!("{n:>cell_width$}"))
+                    .collect::<Vec<_>>()
+                    .join(sep)
+            })
+            .collect();
+        let inner_width = rows.first().map_or(0, |r| r.chars().count());
+        let border = "─".repeat(inner_width);
+        writeln!(f, "┌{}┐", border)?;
+        for row in rows {
+            writeln!(f, "│{}│", row)?;
+        }
+        writeln!(f, "└{}┘", border)?;
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::eprintln;
@@ -96,5 +137,22 @@ mod tests {
         const EXPECTED: &str = "┌───┐\n│#.#│\n│..S│\n└───┘\n";
         eprintln!("{}", Grid::parse(SAMPLE));
         assert_eq!(Grid::parse(SAMPLE).to_string(), EXPECTED);
+    }
+
+    #[test]
+    fn displays_single_digit_numbers_without_gaps() {
+        let grid = Grid::parse_with("12\n30\n", |b| (b - b'0') as i64);
+        assert_eq!(grid.to_string(), "┌──┐\n│12│\n│30│\n└──┘\n");
+    }
+
+    #[test]
+    fn displays_multi_digit_numbers_aligned() {
+        let mut grid = Grid::new(2, 2, 0i64);
+        grid.set(&XYCoor { x: 1, y: 0 }, 123);
+        grid.set(&XYCoor { x: 0, y: 1 }, -5);
+        assert_eq!(
+            grid.to_string(),
+            "┌───────┐\n│  0 123│\n│ -5   0│\n└───────┘\n"
+        );
     }
 }
