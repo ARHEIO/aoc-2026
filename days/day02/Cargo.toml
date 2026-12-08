@@ -5,6 +5,8 @@ version.workspace = true
 
 [dependencies]
 aoc.workspace = true
+itertools.workspace = true
+regex.workspace = true
 
 [dev-dependencies]
 rstest.workspace = true

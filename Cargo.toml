@@ -8,6 +8,8 @@ version = "0.1.0"
 
 [workspace.dependencies]
 aoc = { path = "aoc" }
+itertools = "0.15"
+regex = "1"
 rstest = "0.29.1"
 
 [profile.release]
